@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Get Started – InternShield</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── TOKENS (identical to main) ───────────────────────── */
+    :root {
+      --bg:         #f7f6f3;
+      --surface:    #ffffff;
+      --surface-2:  #f0efe9;
+      --border:     #e4e2d9;
+      --text:       #1a1916;
+      --text-2:     #6b6860;
+      --text-3:     #9e9c96;
+      --accent:     #1a1916;
+      --accent-inv: #f7f6f3;
+      --safe:       #16803c;
+      --safe-bg:    #f0fdf4;
+      --safe-border:#bbf7d0;
+      --danger:     #991b1b;
+      --danger-bg:  #fff1f2;
+      --danger-border:#fecdd3;
+      --radius:     14px;
+      --radius-sm:  8px;
+      --shadow:     0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.05);
+      --transition: .22s cubic-bezier(.4,0,.2,1);
+    }
+    [data-theme="dark"] {
+      --bg:         #111110;
+      --surface:    #1c1b19;
+      --surface-2:  #242320;
+      --border:     #2e2d29;
+      --text:       #f5f4f0;
+      --text-2:     #a09e96;
+      --text-3:     #6b6860;
+      --accent:     #f5f4f0;
+      --accent-inv: #111110;
+      --safe-bg:    #052e16;
+      --safe-border:#166534;
+      --danger-bg:  #1f0709;
+      --danger-border:#9f1239;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background var(--transition), color var(--transition);
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: .025;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── NAV ──────────────────────────────────────────────── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(1.5rem, 5vw, 3rem);
+      height: 60px;
+      border-bottom: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg) 85%, transparent);
+      backdrop-filter: blur(16px);
+      position: relative;
+      z-index: 10;
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .nav-logo-icon {
+      width: 28px; height: 28px;
+      background: var(--text);
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+    }
+    .nav-logo-icon svg { color: var(--accent-inv); }
+    .nav-logo-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .theme-toggle {
+      width: 34px; height: 34px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-2);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: border-color var(--transition), color var(--transition), background var(--transition);
+    }
+    .theme-toggle:hover { border-color: var(--text-3); color: var(--text); background: var(--surface-2); }
+    [data-theme="light"] .icon-moon { display: none; }
+    [data-theme="dark"]  .icon-sun  { display: none; }
+
+    /* ─── MAIN LAYOUT ──────────────────────────────────────── */
+    .auth-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 1rem;
+      position: relative;
+      z-index: 1;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 2.4rem 2rem;
+      animation: fadeUp .5s both;
+    }
+
+    /* ─── LOGO MARK ────────────────────────────────────────── */
+    .auth-logo-mark {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .75rem;
+      margin-bottom: 1.8rem;
+      text-align: center;
+    }
+    .auth-logo-icon {
+      width: 46px; height: 46px;
+      background: var(--text);
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+    }
+    .auth-logo-icon svg { color: var(--accent-inv); }
+    .auth-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+    .auth-subtitle { font-size: .85rem; color: var(--text-2); margin-top: .1rem; }
+
+    /* ─── FORM ─────────────────────────────────────────────── */
+    .form-group { margin-bottom: 1rem; }
+    label {
+      display: block;
+      font-size: .82rem;
+      font-weight: 500;
+      color: var(--text-2);
+      margin-bottom: .4rem;
+    }
+    .input-wrap { position: relative; }
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: .7rem .95rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .93rem;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    input::placeholder { color: var(--text-3); }
+    input:focus {
+      border-color: var(--text);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 10%, transparent);
+    }
+    input.error   { border-color: var(--danger); }
+    input.success { border-color: var(--safe); }
+
+    /* ─── FIELD HINT ───────────────────────────────────────── */
+    .field-hint {
+      font-size: .75rem;
+      margin-top: .35rem;
+      display: none;
+    }
+    .field-hint.error   { display: block; color: var(--danger); }
+    .field-hint.success { display: block; color: var(--safe); }
+
+    /* ─── PASSWORD STRENGTH ────────────────────────────────── */
+    .strength-bar {
+      display: flex;
+      gap: 3px;
+      margin-top: .5rem;
+    }
+    .strength-bar-seg {
+      flex: 1;
+      height: 3px;
+      border-radius: 10px;
+      background: var(--border);
+      transition: background .3s;
+    }
+
+    /* ─── SUBMIT ───────────────────────────────────────────── */
+    .submit-btn {
+      width: 100%;
+      padding: .72rem;
+      margin-top: .5rem;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-inv);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .55rem;
+      transition: opacity var(--transition), transform var(--transition), box-shadow var(--transition);
+    }
+    .submit-btn:hover:not(:disabled) { opacity: .85; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+    .submit-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+    .btn-spinner {
+      width: 15px; height: 15px;
+      border: 2px solid rgba(255,255,255,.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      display: none;
+    }
+    .submit-btn.loading .btn-text { display: none; }
+    .submit-btn.loading .btn-spinner { display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── ERROR / SUCCESS BANNER ───────────────────────────── */
+    .auth-msg {
+      display: none;
+      align-items: center;
+      gap: .5rem;
+      padding: .75rem .95rem;
+      border-radius: var(--radius-sm);
+      font-size: .84rem;
+      margin-bottom: 1rem;
+      animation: fadeUp .3s both;
+    }
+    .auth-msg.error   { display: flex; background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger); }
+    .auth-msg.success { display: flex; background: var(--safe-bg);   border: 1px solid var(--safe-border);   color: var(--safe); }
+
+    /* ─── TERMS ────────────────────────────────────────────── */
+    .terms-text {
+      font-size: .75rem;
+      color: var(--text-3);
+      text-align: center;
+      margin-top: 1rem;
+      line-height: 1.5;
+    }
+    .terms-text a { color: var(--text-2); text-decoration: underline; }
+
+    /* ─── DIVIDER + FOOTER LINK ────────────────────────────── */
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      margin: 1.4rem 0;
+      color: var(--text-3);
+      font-size: .78rem;
+    }
+    .auth-divider::before,
+    .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .auth-footer-link {
+      text-align: center;
+      font-size: .84rem;
+      color: var(--text-2);
+      margin-top: 1.2rem;
+    }
+    .auth-footer-link a {
+      color: var(--text);
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1.5px solid var(--border);
+      transition: border-color var(--transition);
+    }
+    .auth-footer-link a:hover { border-color: var(--text); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">
+    <div class="nav-logo-icon">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+    </div>
+    <span class="nav-logo-name">InternShield</span>
+  </a>
+  <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+    <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+</nav>
+
+<div class="auth-wrapper">
+  <div class="auth-card">
+
+    <div class="auth-logo-mark">
+      <div class="auth-logo-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="auth-title">Create account</div>
+        <div class="auth-subtitle">Start detecting job scams for free</div>
+      </div>
+    </div>
+
+    <!-- Error / success banner -->
+    <div class="auth-msg" id="authMsg">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="authMsgIcon"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span id="authMsgText">Something went wrong.</span>
+    </div>
+
+    <div class="form-group">
+      <label for="emailInput">Email address</label>
+      <input type="email" id="emailInput" placeholder="you@example.com" autocomplete="email" />
+      <div class="field-hint" id="emailHint"></div>
+    </div>
+
+    <div class="form-group">
+      <label for="passwordInput">Password</label>
+      <input type="password" id="passwordInput" placeholder="Min. 8 characters" autocomplete="new-password" />
+      <div class="strength-bar" id="strengthBar">
+        <div class="strength-bar-seg" id="seg1"></div>
+        <div class="strength-bar-seg" id="seg2"></div>
+        <div class="strength-bar-seg" id="seg3"></div>
+        <div class="strength-bar-seg" id="seg4"></div>
+      </div>
+      <div class="field-hint" id="passHint"></div>
+    </div>
+
+    <div class="form-group">
+      <label for="confirmInput">Confirm Password</label>
+      <input type="password" id="confirmInput" placeholder="Re-enter your password" autocomplete="new-password" />
+      <div class="field-hint" id="confirmHint"></div>
+    </div>
+
+    <button class="submit-btn" id="signupBtn">
+      <span class="btn-text">Create Account</span>
+      <div class="btn-spinner"></div>
+    </button>
+
+    <p class="terms-text">
+      By signing up, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+    </p>
+
+    <div class="auth-divider">or</div>
+
+    <div class="auth-footer-link">
+      Already have an account? <a href="login.html">Sign In</a>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── FIREBASE ───────────────────────────────────────────────── -->
+<script type="module">
+  // ================================================================
+  // PASTE YOUR FIREBASE CONFIG HERE (same as index.html)
+  // ================================================================
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+   const firebaseConfig = {
+    apiKey: "AIzaSyAp8j7GJD2Yq3hlk8zuj3DkPkmZ9tdKHjc",
+    authDomain: "internshield-a4f77.firebaseapp.com",
+    projectId: "internshield-a4f77",
+    storageBucket: "internshield-a4f77.firebasestorage.app",
+    messagingSenderId: "461263674009",
+    appId: "1:461263674009:web:06291f728bdb25ab52f608",
+    measurementId: "G-RE2J37MZF5"
+  };
+  // ================================================================
+
+  const app  = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  // Already logged in → skip signup
+  onAuthStateChanged(auth, (user) => {
+    if (user) window.location.href = 'index.html';
+  });
+
+  // ── Theme ──────────────────────────────────────────────────────
+  const html     = document.documentElement;
+  const themeBtn = document.getElementById('themeToggle');
+  html.setAttribute('data-theme', localStorage.getItem('is-theme') || 'light');
+  themeBtn.addEventListener('click', () => {
+    const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('is-theme', next);
+  });
+
+  // ── Elements ───────────────────────────────────────────────────
+  const signupBtn   = document.getElementById('signupBtn');
+  const emailInput  = document.getElementById('emailInput');
+  const passInput   = document.getElementById('passwordInput');
+  const confirmInput= document.getElementById('confirmInput');
+  const emailHint   = document.getElementById('emailHint');
+  const passHint    = document.getElementById('passHint');
+  const confirmHint = document.getElementById('confirmHint');
+  const authMsg     = document.getElementById('authMsg');
+  const authMsgText = document.getElementById('authMsgText');
+  const authMsgIcon = document.getElementById('authMsgIcon');
+  const segs        = [document.getElementById('seg1'), document.getElementById('seg2'), document.getElementById('seg3'), document.getElementById('seg4')];
+
+  // ── Password strength ──────────────────────────────────────────
+  function getStrength(pw) {
+    let score = 0;
+    if (pw.length >= 8)  score++;
+    if (pw.length >= 12) score++;
+    if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+    if (/[0-9]/.test(pw) || /[^a-zA-Z0-9]/.test(pw)) score++;
+    return score; // 0-4
+  }
+
+  const STRENGTH_COLORS = ['#ef4444', '#f59e0b', '#22c55e', '#16803c'];
+  const STRENGTH_LABELS = ['Too weak', 'Weak', 'Good', 'Strong'];
+
+  passInput.addEventListener('input', () => {
+    const pw = passInput.value;
+    const strength = getStrength(pw);
+    segs.forEach((seg, i) => {
+      seg.style.background = i < strength ? STRENGTH_COLORS[strength - 1] : '';
+    });
+    if (pw.length > 0) {
+      passHint.textContent = pw.length < 8 ? 'Password must be at least 8 characters.' : `Strength: ${STRENGTH_LABELS[strength - 1] || 'Too weak'}`;
+      passHint.className = `field-hint ${strength < 2 ? 'error' : 'success'}`;
+    } else {
+      passHint.className = 'field-hint';
+    }
+    // Re-check confirm if it has a value
+    if (confirmInput.value) checkConfirm();
+  });
+
+  // ── Confirm match ──────────────────────────────────────────────
+  function checkConfirm() {
+    const match = passInput.value === confirmInput.value;
+    if (confirmInput.value.length > 0) {
+      confirmHint.textContent = match ? 'Passwords match.' : 'Passwords do not match.';
+      confirmHint.className   = `field-hint ${match ? 'success' : 'error'}`;
+      confirmInput.className  = match ? 'success' : 'error';
+    }
+  }
+  confirmInput.addEventListener('input', checkConfirm);
+
+  // ── Email validation ───────────────────────────────────────────
+  function validateEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+  emailInput.addEventListener('blur', () => {
+    if (emailInput.value && !validateEmail(emailInput.value)) {
+      emailHint.textContent = 'Please enter a valid email address.';
+      emailHint.className = 'field-hint error';
+      emailInput.classList.add('error');
+    } else {
+      emailHint.className = 'field-hint';
+      emailInput.classList.remove('error');
+    }
+  });
+  emailInput.addEventListener('input', () => {
+    emailHint.className = 'field-hint';
+    emailInput.classList.remove('error');
+  });
+
+  // ── Show banner ────────────────────────────────────────────────
+  function showBanner(type, msg) {
+    authMsg.className = `auth-msg ${type}`;
+    authMsgText.textContent = msg;
+    if (type === 'success') {
+      authMsgIcon.innerHTML = '<polyline points="20 6 9 17 4 12"/>';
+    }
+  }
+
+  function hideBanner() { authMsg.className = 'auth-msg'; }
+
+  // Allow Enter key
+  [emailInput, passInput, confirmInput].forEach(el => {
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter') signupBtn.click(); });
+  });
+
+  // ── Signup ─────────────────────────────────────────────────────
+  signupBtn.addEventListener('click', async () => {
+    const email   = emailInput.value.trim();
+    const pass    = passInput.value;
+    const confirm = confirmInput.value;
+
+    hideBanner();
+
+    // Client-side validation
+    if (!email) {
+      showBanner('error', 'Please enter your email address.');
+      emailInput.classList.add('error');
+      return;
+    }
+    if (!validateEmail(email)) {
+      showBanner('error', 'Please enter a valid email address.');
+      emailInput.classList.add('error');
+      return;
+    }
+    if (!pass || pass.length < 8) {
+      showBanner('error', 'Password must be at least 8 characters.');
+      passInput.classList.add('error');
+      return;
+    }
+    if (pass !== confirm) {
+      showBanner('error', 'Passwords do not match.');
+      confirmInput.classList.add('error');
+      return;
+    }
+
+    signupBtn.classList.add('loading');
+    signupBtn.disabled = true;
+
+    try {
+      await createUserWithEmailAndPassword(auth, email, pass);
+      showBanner('success', 'Account created! Redirecting…');
+      setTimeout(() => { window.location.href = 'index.html'; }, 1200);
+    } catch (err) {
+      const msgs = {
+        'auth/email-already-in-use':  'An account with this email already exists.',
+        'auth/invalid-email':         'Please enter a valid email address.',
+        'auth/weak-password':         'Password is too weak. Use at least 8 characters.',
+        'auth/network-request-failed':'Network error. Check your connection.',
+        'auth/operation-not-allowed': 'Email/password sign-up is not enabled.',
+      };
+      showBanner('error', msgs[err.code] || 'Sign up failed. Please try again.');
+    } finally {
+      signupBtn.classList.remove('loading');
+      signupBtn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

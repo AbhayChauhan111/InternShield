@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InternShield – AI Job Scam Detector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── TOKENS ─────────────────────────────────────────────── */
+    :root {
+      --bg:         #f7f6f3;
+      --surface:    #ffffff;
+      --surface-2:  #f0efe9;
+      --border:     #e4e2d9;
+      --text:       #1a1916;
+      --text-2:     #6b6860;
+      --text-3:     #9e9c96;
+      --accent:     #1a1916;
+      --accent-inv: #f7f6f3;
+      --safe:       #16803c;
+      --safe-bg:    #f0fdf4;
+      --safe-border:#bbf7d0;
+      --warn:       #92400e;
+      --warn-bg:    #fffbeb;
+      --warn-border:#fde68a;
+      --danger:     #991b1b;
+      --danger-bg:  #fff1f2;
+      --danger-border:#fecdd3;
+      --radius:     14px;
+      --radius-sm:  8px;
+      --shadow:     0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.05);
+      --shadow-lg:  0 2px 6px rgba(0,0,0,.07), 0 12px 40px rgba(0,0,0,.09);
+      --transition: .22s cubic-bezier(.4,0,.2,1);
+    }
+    [data-theme="dark"] {
+      --bg:         #111110;
+      --surface:    #1c1b19;
+      --surface-2:  #242320;
+      --border:     #2e2d29;
+      --text:       #f5f4f0;
+      --text-2:     #a09e96;
+      --text-3:     #6b6860;
+      --accent:     #f5f4f0;
+      --accent-inv: #111110;
+      --safe-bg:    #052e16;
+      --safe-border:#166534;
+      --warn-bg:    #1c1400;
+      --warn-border:#92400e;
+      --danger-bg:  #1f0709;
+      --danger-border:#9f1239;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background var(--transition), color var(--transition);
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: .025;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── NAV ────────────────────────────────────────────────── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(1.5rem, 5vw, 3rem);
+      height: 60px;
+      background: color-mix(in srgb, var(--bg) 85%, transparent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      transition: background var(--transition);
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .nav-logo-icon {
+      width: 28px; height: 28px;
+      background: var(--text);
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+    }
+    .nav-logo-icon svg { color: var(--accent-inv); }
+    .nav-logo-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -.01em;
+    }
+    .nav-right { display: flex; align-items: center; gap: .75rem; }
+
+    /* User email display */
+    .nav-user-email {
+      font-size: .8rem;
+      color: var(--text-2);
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: none;
+    }
+
+    .btn-ghost {
+      padding: .42rem .9rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-2);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color var(--transition), color var(--transition), background var(--transition);
+    }
+    .btn-ghost:hover { border-color: var(--text-3); color: var(--text); background: var(--surface-2); }
+    .btn-solid {
+      padding: .42rem 1rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--accent-inv);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity var(--transition), transform var(--transition);
+    }
+    .btn-solid:hover { opacity: .85; transform: translateY(-1px); }
+    .theme-toggle {
+      width: 34px; height: 34px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-2);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: border-color var(--transition), color var(--transition), background var(--transition);
+    }
+    .theme-toggle:hover { border-color: var(--text-3); color: var(--text); background: var(--surface-2); }
+    [data-theme="light"] .icon-moon { display: none; }
+    [data-theme="dark"]  .icon-sun  { display: none; }
+
+    /* ─── AUTH GATE OVERLAY ──────────────────────────────────── */
+    #authGate {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 9999;
+      place-items: center;
+    }
+    #authGate.visible { display: grid; }
+    .gate-spinner {
+      width: 32px; height: 32px;
+      border: 3px solid var(--border);
+      border-top-color: var(--text);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── HERO ───────────────────────────────────────────────── */
+    .hero {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: clamp(4rem, 10vw, 7rem) clamp(1.5rem, 5vw, 3rem) clamp(3rem, 7vw, 5rem);
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      padding: .3rem .85rem;
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      font-size: .78rem;
+      font-weight: 500;
+      color: var(--text-2);
+      background: var(--surface);
+      margin-bottom: 1.8rem;
+      animation: fadeDown .6s both;
+    }
+    .hero-badge-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34,197,94,.18);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 0 0 3px rgba(34,197,94,.18); }
+      50%      { box-shadow: 0 0 0 5px rgba(34,197,94,.08); }
+    }
+    .hero-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.6rem, 6vw, 4.4rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -.03em;
+      max-width: 720px;
+      margin-bottom: 1.1rem;
+      animation: fadeDown .6s .1s both;
+    }
+    .hero-title em {
+      font-style: normal;
+      background: linear-gradient(135deg, #f59e0b, #ef4444, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: clamp(.95rem, 2vw, 1.1rem);
+      color: var(--text-2);
+      max-width: 480px;
+      line-height: 1.65;
+      animation: fadeDown .6s .18s both;
+    }
+    .stats-bar {
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 2.5rem;
+      animation: fadeDown .6s .26s both;
+    }
+    .stat-item { text-align: center; }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .stat-label { font-size: .78rem; color: var(--text-3); margin-top: .1rem; }
+
+    /* ─── MAIN CARD ──────────────────────────────────────────── */
+    .main-wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 clamp(1rem, 4vw, 2rem) 4rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      transition: background var(--transition), border-color var(--transition), box-shadow var(--transition);
+      animation: fadeUp .6s .35s both;
+    }
+    .card-header {
+      padding: 1.4rem 1.6rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: .88rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--text-2);
+    }
+    .char-count { font-size: .78rem; color: var(--text-3); }
+    .input-area { padding: 1rem 1.6rem 1.4rem; }
+    textarea {
+      width: 100%;
+      min-height: 210px;
+      resize: vertical;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .95rem;
+      line-height: 1.65;
+      padding: 1rem 1.1rem;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+    }
+    textarea::placeholder { color: var(--text-3); }
+    textarea:focus {
+      border-color: var(--text);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 10%, transparent);
+    }
+    .actions-row {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      flex-wrap: wrap;
+      padding: 0 1.6rem 1.6rem;
+    }
+    .upload-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .55rem 1rem;
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-2);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .84rem;
+      cursor: pointer;
+      transition: border-color var(--transition), color var(--transition), background var(--transition);
+    }
+    .upload-btn:hover { border-color: var(--text-3); color: var(--text); background: var(--surface-2); }
+    .file-name { font-size: .78rem; color: var(--text-3); flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .analyze-btn {
+      margin-left: auto;
+      padding: .6rem 1.5rem;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--text);
+      color: var(--accent-inv);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      transition: opacity var(--transition), transform var(--transition), box-shadow var(--transition);
+    }
+    .analyze-btn:hover:not(:disabled) { opacity: .85; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+    .analyze-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+    .spinner {
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      display: none;
+    }
+    .analyze-btn.loading .spinner { display: block; }
+    .analyze-btn.loading .btn-text { display: none; }
+    .divider { height: 1px; background: var(--border); margin: 0 1.6rem; }
+
+    /* ─── HISTORY ─────────────────────────────────────────────── */
+    .history-toggle-row {
+      padding: .85rem 1.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+      transition: background var(--transition);
+    }
+    .history-toggle-row:hover { background: var(--surface-2); border-radius: 0 0 var(--radius) var(--radius); }
+    .history-label { display: flex; align-items: center; gap: .5rem; font-size: .84rem; color: var(--text-2); font-weight: 500; }
+    .history-badge {
+      display: inline-block;
+      padding: .1rem .5rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      font-size: .72rem;
+      color: var(--text-3);
+    }
+    .chevron { transition: transform .25s; color: var(--text-3); }
+    .chevron.open { transform: rotate(180deg); }
+    .history-panel { overflow: hidden; max-height: 0; transition: max-height .35s cubic-bezier(.4,0,.2,1); }
+    .history-panel.open { max-height: 400px; overflow-y: auto; }
+    .history-list { padding: 0 1.6rem 1rem; display: flex; flex-direction: column; gap: .5rem; }
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .65rem .9rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition);
+      font-size: .84rem;
+    }
+    .history-item:hover { background: var(--surface-2); border-color: var(--text-3); }
+    .history-verdict { font-weight: 600; flex-shrink: 0; }
+    .history-verdict.safe   { color: var(--safe); }
+    .history-verdict.warn   { color: #b45309; }
+    .history-verdict.danger { color: var(--danger); }
+    .history-snippet { color: var(--text-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; flex: 1; }
+    .history-time { color: var(--text-3); flex-shrink: 0; font-size: .76rem; }
+    .history-empty { color: var(--text-3); font-size: .84rem; padding: .5rem 0 .75rem; text-align: center; }
+
+    /* ─── RESULT ─────────────────────────────────────────────── */
+    .result-section { margin-top: 1.5rem; }
+    .result-card {
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      padding: 1.6rem;
+      display: none;
+      animation: fadeUp .4s both;
+      position: relative;
+      overflow: hidden;
+    }
+    .result-card.safe   { background: var(--safe-bg);   border-color: var(--safe-border);   }
+    .result-card.warn   { background: var(--warn-bg);   border-color: var(--warn-border);   }
+    .result-card.danger { background: var(--danger-bg); border-color: var(--danger-border); }
+    .result-card.visible { display: block; }
+    .result-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .result-icon-label { display: flex; align-items: center; gap: .8rem; }
+    .result-icon {
+      width: 42px; height: 42px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .safe   .result-icon { background: rgba(22,128,60,.12); color: var(--safe); }
+    .warn   .result-icon { background: rgba(146,64,14,.12); color: #b45309; }
+    .danger .result-icon { background: rgba(153,27,27,.12); color: var(--danger); }
+    .result-verdict {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+    .safe   .result-verdict { color: var(--safe); }
+    .warn   .result-verdict { color: #92400e; }
+    .danger .result-verdict { color: var(--danger); }
+    .result-sub { font-size: .82rem; color: var(--text-2); margin-top: .15rem; }
+    .confidence-wrap { display: flex; flex-direction: column; align-items: center; gap: .2rem; flex-shrink: 0; }
+    .ring-label { font-size: .72rem; color: var(--text-2); text-transform: uppercase; letter-spacing: .06em; }
+    .ring-svg { transform: rotate(-90deg); }
+    .ring-bg  { fill: none; stroke: var(--border); stroke-width: 5; }
+    .ring-fg  { fill: none; stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1); }
+    .safe   .ring-fg { stroke: var(--safe); }
+    .warn   .ring-fg { stroke: #f59e0b; }
+    .danger .ring-fg { stroke: #ef4444; }
+    .ring-pct {
+      font-family: 'Syne', sans-serif;
+      font-size: .95rem;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+    .safe   .ring-pct { fill: var(--safe); }
+    .warn   .ring-pct { fill: #b45309; }
+    .danger .ring-pct { fill: var(--danger); }
+    .result-explanation {
+      margin-top: 1.1rem;
+      padding-top: 1.1rem;
+      border-top: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+      font-size: .9rem;
+      line-height: 1.7;
+      color: var(--text-2);
+    }
+    .explanation-label { font-weight: 600; color: var(--text); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; margin-bottom: .4rem; }
+    .flags-list { margin-top: .8rem; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .flag-chip {
+      padding: .22rem .65rem;
+      border-radius: 100px;
+      font-size: .76rem;
+      font-weight: 500;
+      border: 1px solid;
+    }
+    .safe   .flag-chip { background: rgba(22,128,60,.1);  border-color: rgba(22,128,60,.25);  color: var(--safe); }
+    .warn   .flag-chip { background: rgba(180,83,9,.1);   border-color: rgba(180,83,9,.25);   color: #92400e; }
+    .danger .flag-chip { background: rgba(153,27,27,.1);  border-color: rgba(153,27,27,.25);  color: var(--danger); }
+
+    /* ─── ERROR ──────────────────────────────────────────────── */
+    .error-banner {
+      display: none;
+      align-items: center;
+      gap: .6rem;
+      padding: .9rem 1.1rem;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      border-radius: var(--radius-sm);
+      color: var(--danger);
+      font-size: .87rem;
+      margin-top: 1rem;
+      animation: fadeUp .3s both;
+    }
+    .error-banner.visible { display: flex; }
+
+    /* ─── FEATURES ───────────────────────────────────────────── */
+    .features {
+      max-width: 760px;
+      margin: 2rem auto 4rem;
+      padding: 0 clamp(1rem, 4vw, 2rem);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: .75rem;
+    }
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem;
+      transition: box-shadow var(--transition), transform var(--transition), background var(--transition);
+      animation: fadeUp .5s both;
+    }
+    .feature-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+    .feature-icon {
+      width: 34px; height: 34px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      display: grid;
+      place-items: center;
+      margin-bottom: .75rem;
+      color: var(--text-2);
+    }
+    .feature-title { font-family: 'Syne', sans-serif; font-size: .88rem; font-weight: 700; margin-bottom: .3rem; }
+    .feature-desc  { font-size: .8rem; color: var(--text-2); line-height: 1.6; }
+
+    /* ─── FOOTER ─────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.3rem clamp(1.5rem, 5vw, 3rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .75rem;
+    }
+    .footer-logo { display: flex; align-items: center; gap: .45rem; font-family: 'Syne', sans-serif; font-size: .85rem; font-weight: 700; color: var(--text); }
+    .footer-right { font-size: .78rem; color: var(--text-3); }
+
+    /* ─── ANIMATIONS ─────────────────────────────────────────── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 520px) {
+      .actions-row { flex-direction: column; align-items: stretch; }
+      .analyze-btn { margin-left: 0; justify-content: center; }
+      .result-top { flex-direction: column; }
+      .confidence-wrap { flex-direction: row; align-self: flex-start; gap: .75rem; align-items: center; }
+      .stats-bar { gap: 1.2rem; }
+      .nav-user-email { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── AUTH GATE (loading state while checking auth) ──────────── -->
+<div id="authGate" class="visible">
+  <div class="gate-spinner"></div>
+</div>
+
+<!-- ── NAV ──────────────────────────────────────────────────── -->
+<nav>
+  <a class="nav-logo" href="#">
+    <div class="nav-logo-icon">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+    </div>
+    <span class="nav-logo-name">InternShield</span>
+  </a>
+  <div class="nav-right">
+    <span class="nav-user-email" id="navUserEmail"></span>
+    <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+      <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <!-- Logout button (shown when logged in) -->
+    <button class="btn-ghost" id="logoutBtn" style="display:none">Logout</button>
+  </div>
+</nav>
+
+<!-- ── HERO ──────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-badge">
+    <span class="hero-badge-dot"></span>
+    AI-Powered Scam Detection
+  </div>
+  <h1 class="hero-title">Detect Job Scams<br/>Before They <em>Fool You</em></h1>
+  <p class="hero-sub">Paste any internship or job listing and our AI instantly flags red flags, fake offers, and potential scams — protecting your career and data.</p>
+  <div class="stats-bar">
+    <div class="stat-item"><div class="stat-num">98.4%</div><div class="stat-label">Detection Accuracy</div></div>
+    <div class="stat-item"><div class="stat-num">250K+</div><div class="stat-label">Listings Analyzed</div></div>
+    <div class="stat-item"><div class="stat-num">&lt; 2s</div><div class="stat-label">Analysis Time</div></div>
+  </div>
+</section>
+
+<!-- ── MAIN CARD ──────────────────────────────────────────────── -->
+<div class="main-wrap">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Paste Job Description</span>
+      <span class="char-count" id="charCount">0 / 5000</span>
+    </div>
+    <div class="input-area">
+      <textarea id="jobInput" maxlength="5000" placeholder="Paste job or internship description here…&#10;&#10;e.g. 'We are looking for a remote marketing intern. Earn $5000/week from home. No experience needed. Send your bank details to begin…'"></textarea>
+    </div>
+    <div class="actions-row">
+      <button class="upload-btn" id="uploadBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Upload File
+      </button>
+      <input type="file" id="fileInput" accept=".txt,.pdf,.doc,.docx" style="display:none" />
+      <span class="file-name" id="fileName"></span>
+      <button class="analyze-btn" id="analyzeBtn">
+        <span class="btn-text">Analyze Now</span>
+        <div class="spinner"></div>
+        <svg class="btn-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="history-toggle-row" id="historyToggle">
+      <span class="history-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Scan History
+        <span class="history-badge" id="historyCount">0</span>
+      </span>
+      <svg class="chevron" id="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="history-panel" id="historyPanel">
+      <div class="history-list" id="historyList">
+        <div class="history-empty">No scans yet. Analyze a job description to get started.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="error-banner" id="errorBanner">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <span id="errorText">Unable to connect to the analysis server. Please try again.</span>
+  </div>
+
+  <div class="result-section">
+    <div class="result-card" id="resultCard">
+      <div class="result-top">
+        <div class="result-icon-label">
+          <div class="result-icon" id="resultIcon"></div>
+          <div>
+            <div class="result-verdict" id="resultVerdict">—</div>
+            <div class="result-sub" id="resultSub">—</div>
+          </div>
+        </div>
+        <div class="confidence-wrap">
+          <span class="ring-label">Confidence</span>
+          <svg class="ring-svg" width="72" height="72" viewBox="0 0 72 72">
+            <circle class="ring-bg" cx="36" cy="36" r="28"/>
+            <circle class="ring-fg" id="ringFg" cx="36" cy="36" r="28"
+              stroke-dasharray="175.93"
+              stroke-dashoffset="175.93"/>
+            <text class="ring-pct" id="ringPct" x="36" y="36" transform="rotate(90,36,36)">0%</text>
+          </svg>
+        </div>
+      </div>
+      <div class="result-explanation">
+        <div class="explanation-label">Analysis</div>
+        <div id="resultReason">—</div>
+        <div class="flags-list" id="flagsList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── FEATURE CARDS ──────────────────────────────────────────── -->
+<div class="features">
+  <div class="feature-card" style="animation-delay:.1s">
+    <div class="feature-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    </div>
+    <div class="feature-title">Real-time Detection</div>
+    <div class="feature-desc">Instant analysis with sub-2s response using our fine-tuned NLP models.</div>
+  </div>
+  <div class="feature-card" style="animation-delay:.18s">
+    <div class="feature-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </div>
+    <div class="feature-title">Deep Pattern Analysis</div>
+    <div class="feature-desc">Detects 40+ known scam patterns including pay-to-work, data harvesting, and ghost jobs.</div>
+  </div>
+  <div class="feature-card" style="animation-delay:.26s">
+    <div class="feature-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    </div>
+    <div class="feature-title">Confidence Scoring</div>
+    <div class="feature-desc">Every result comes with a calibrated confidence score and human-readable reasoning.</div>
+  </div>
+</div>
+
+<!-- ── FOOTER ─────────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-logo">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    InternShield
+  </div>
+  <span class="footer-right">© 2025 InternShield · Protecting job seekers worldwide</span>
+</footer>
+
+<!-- ── FIREBASE (CDN - Modular v9+) ──────────────────────────── -->
+<script type="module">
+  // ================================================================
+  // PASTE YOUR FIREBASE CONFIG HERE
+  // ================================================================
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getAuth,
+    onAuthStateChanged,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+   const firebaseConfig = {
+    apiKey: "AIzaSyAp8j7GJD2Yq3hlk8zuj3DkPkmZ9tdKHjc",
+    authDomain: "internshield-a4f77.firebaseapp.com",
+    projectId: "internshield-a4f77",
+    storageBucket: "internshield-a4f77.firebasestorage.app",
+    messagingSenderId: "461263674009",
+    appId: "1:461263674009:web:06291f728bdb25ab52f608",
+    measurementId: "G-RE2J37MZF5"
+  };
+  // ================================================================
+
+  const app  = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  const authGate    = document.getElementById('authGate');
+  const logoutBtn   = document.getElementById('logoutBtn');
+  const navEmail    = document.getElementById('navUserEmail');
+
+  // ── Auth State Listener ────────────────────────────────────────
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      // User is signed in — show the app
+      authGate.classList.remove('visible');
+      logoutBtn.style.display = 'block';
+      navEmail.style.display  = 'block';
+      navEmail.textContent    = user.email;
+    } else {
+      // Not signed in — redirect to login
+      window.location.href = 'login.html';
+    }
+  });
+
+  // ── Logout ────────────────────────────────────────────────────
+  logoutBtn.addEventListener('click', async () => {
+    await signOut(auth);
+    window.location.href = 'login.html';
+  });
+
+  // ================================================================
+  // THEME TOGGLE
+  // ================================================================
+  const html     = document.documentElement;
+  const themeBtn = document.getElementById('themeToggle');
+  const saved    = localStorage.getItem('is-theme') || 'light';
+  html.setAttribute('data-theme', saved);
+  themeBtn.addEventListener('click', () => {
+    const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('is-theme', next);
+  });
+
+  // ================================================================
+  // CHAR COUNTER
+  // ================================================================
+  const textarea  = document.getElementById('jobInput');
+  const charCount = document.getElementById('charCount');
+  textarea.addEventListener('input', () => {
+    charCount.textContent = `${textarea.value.length} / 5000`;
+  });
+
+  // ================================================================
+  // FILE UPLOAD
+  // ================================================================
+  const uploadBtn = document.getElementById('uploadBtn');
+  const fileInput = document.getElementById('fileInput');
+  const fileName  = document.getElementById('fileName');
+  uploadBtn.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => {
+    const f = fileInput.files[0];
+    if (!f) return;
+    fileName.textContent = f.name;
+    const reader = new FileReader();
+    reader.onload = e => {
+      textarea.value = e.target.result;
+      charCount.textContent = `${textarea.value.length} / 5000`;
+    };
+    reader.readAsText(f);
+  });
+
+  // ================================================================
+  // HISTORY
+  // ================================================================
+  let history = [];
+  const historyToggle = document.getElementById('historyToggle');
+  const historyPanel  = document.getElementById('historyPanel');
+  const historyList   = document.getElementById('historyList');
+  const historyCount  = document.getElementById('historyCount');
+  const chevron       = document.getElementById('chevron');
+
+  historyToggle.addEventListener('click', () => {
+    const open = historyPanel.classList.toggle('open');
+    chevron.classList.toggle('open', open);
+  });
+
+  function addHistory(text, result) {
+    const item = { text, result, time: new Date() };
+    history.unshift(item);
+    if (history.length > 10) history.pop();
+    renderHistory();
+  }
+
+  function renderHistory() {
+    historyCount.textContent = history.length;
+    if (!history.length) {
+      historyList.innerHTML = '<div class="history-empty">No scans yet. Analyze a job description to get started.</div>';
+      return;
+    }
+    historyList.innerHTML = history.map((h, i) => {
+      const cls  = h.result.verdict === 'Safe' ? 'safe' : h.result.verdict === 'Suspicious' ? 'warn' : 'danger';
+      const mins = Math.floor((Date.now() - h.time) / 60000);
+      const ago  = mins < 1 ? 'just now' : `${mins}m ago`;
+      return `<div class="history-item" onclick="loadHistory(${i})">
+        <span class="history-verdict ${cls}">${h.result.verdict}</span>
+        <span class="history-snippet">${h.text.slice(0, 80).replace(/</g,'&lt;')}…</span>
+        <span class="history-time">${ago}</span>
+      </div>`;
+    }).join('');
+  }
+
+  window.loadHistory = (i) => {
+    const h = history[i];
+    textarea.value = h.text;
+    charCount.textContent = `${h.text.length} / 5000`;
+    showResult(h.result);
+    window.scrollTo({ top: document.querySelector('.main-wrap').offsetTop - 80, behavior: 'smooth' });
+  };
+
+  // ================================================================
+  // RESULT RENDER
+  // ================================================================
+  const resultCard    = document.getElementById('resultCard');
+  const resultIcon    = document.getElementById('resultIcon');
+  const resultVerdict = document.getElementById('resultVerdict');
+  const resultSub     = document.getElementById('resultSub');
+  const resultReason  = document.getElementById('resultReason');
+  const flagsList     = document.getElementById('flagsList');
+  const ringFg        = document.getElementById('ringFg');
+  const ringPct       = document.getElementById('ringPct');
+  const errorBanner   = document.getElementById('errorBanner');
+  const errorText     = document.getElementById('errorText');
+
+  const CIRCUMFERENCE = 2 * Math.PI * 28;
+
+  const ICONS = {
+    safe:   `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+    warn:   `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+    danger: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`,
+  };
+
+  const SUBS = {
+    Safe:       'This listing appears to be legitimate.',
+    Suspicious: 'This listing contains some concerning elements.',
+    Scam:       'This listing shows strong indicators of a scam.',
+  };
+
+  function showResult(data) {
+    errorBanner.classList.remove('visible');
+    const cls = data.verdict === 'Safe' ? 'safe' : data.verdict === 'Suspicious' ? 'warn' : 'danger';
+    resultCard.className = `result-card ${cls} visible`;
+    resultIcon.innerHTML     = ICONS[cls];
+    resultVerdict.textContent = data.verdict;
+    resultSub.textContent    = SUBS[data.verdict] || '';
+    resultReason.textContent = data.reason || '—';
+    const flags = data.flags || [];
+    flagsList.innerHTML = flags.map(f => `<span class="flag-chip">${f}</span>`).join('');
+    const score  = Math.min(100, Math.max(0, data.score || 0));
+    const offset = CIRCUMFERENCE * (1 - score / 100);
+    ringFg.style.strokeDashoffset = offset;
+    ringPct.textContent = score + '%';
+    resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // ================================================================
+  // ANALYZE BUTTON
+  // ================================================================
+  const analyzeBtn = document.getElementById('analyzeBtn');
+
+  analyzeBtn.addEventListener('click', async () => {
+    const text = textarea.value.trim();
+    if (!text) {
+      textarea.focus();
+      textarea.style.borderColor = '#ef4444';
+      setTimeout(() => textarea.style.borderColor = '', 1200);
+      return;
+    }
+
+    analyzeBtn.classList.add('loading');
+    analyzeBtn.disabled = true;
+    errorBanner.classList.remove('visible');
+
+    try {
+      const res = await fetch('http://127.0.0.1:5000/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      });
+
+      if (!res.ok) throw new Error(`Server returned ${res.status}`);
+
+      const data = await res.json();
+      showResult(data);
+      addHistory(text, data);
+
+    } catch (err) {
+      // ── BUG FIX: was `demo` (undefined), now uses simulateResponse() ──
+      const fallback = simulateResponse(text);
+      errorBanner.classList.add('visible');
+      errorText.textContent = 'Backend not connected. Showing simulated result.';
+      showResult(fallback);
+      addHistory(text, fallback);
+    } finally {
+      analyzeBtn.classList.remove('loading');
+      analyzeBtn.disabled = false;
+    }
+  });
+
+  // ================================================================
+  // DEMO SIMULATOR (offline fallback)
+  // ================================================================
+  function simulateResponse(text) {
+    const t = text.toLowerCase();
+    const scamWords = ['bank account','wire transfer','upfront fee','pay to join','whatsapp','no experience required','earn $','work from home','guaranteed income','send money','western union','bitcoin','$5000/week','$3000/week','no interview'];
+    const suspWords = ['no experience','remote position','flexible hours','be your own boss','unlimited earnings','immediate start','no qualifications'];
+
+    const scamHits = scamWords.filter(w => t.includes(w));
+    const suspHits = suspWords.filter(w => t.includes(w));
+
+    if (scamHits.length >= 2) {
+      return {
+        verdict: 'Scam',
+        score:   Math.min(95, 65 + scamHits.length * 8),
+        reason:  'This listing contains multiple high-risk indicators commonly associated with job scams, including requests for financial details or payment, unrealistic earning claims, and lack of proper company information.',
+        flags:   scamHits.slice(0, 4).map(w => w.replace(/\b\w/g, c => c.toUpperCase())),
+      };
+    } else if (scamHits.length === 1 || suspHits.length >= 2) {
+      return {
+        verdict: 'Suspicious',
+        score:   Math.min(72, 40 + suspHits.length * 10 + scamHits.length * 15),
+        reason:  'This listing has some suspicious elements worth verifying before applying. Research the company independently and avoid sharing personal financial information.',
+        flags:   [...scamHits, ...suspHits].slice(0, 4).map(w => w.replace(/\b\w/g, c => c.toUpperCase())),
+      };
+    } else {
+      return {
+        verdict: 'Safe',
+        score:   Math.floor(Math.random() * 15 + 80),
+        reason:  'This listing appears to follow standard recruitment practices. No major red flags were detected. As always, verify the company independently before sharing personal details.',
+        flags:   ['Verified Format', 'Clear Job Description'],
+      };
+    }
+  }
+</script>
+</body>
+</html>

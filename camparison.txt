@@ -1,0 +1,93 @@
+========= Logistic Regression =========
+              precision    recall  f1-score   support
+
+           0       0.99      0.98      0.99      3403
+           1       0.66      0.86      0.75       173
+
+    accuracy                           0.97      3576
+   macro avg       0.83      0.92      0.87      3576
+weighted avg       0.98      0.97      0.97      3576
+
+ROC-AUC: 0.9898100791718969
+
+========= Naive Bayes =========
+              precision    recall  f1-score   support
+
+           0       1.00      0.93      0.96      3403
+           1       0.40      0.91      0.56       173
+
+    accuracy                           0.93      3576
+   macro avg       0.70      0.92      0.76      3576
+weighted avg       0.97      0.93      0.94      3576
+
+ROC-AUC: 0.9814053903475172
+
+========= Random Forest =========
+              precision    recall  f1-score   support
+
+           0       0.98      1.00      0.99      3403
+           1       1.00      0.68      0.81       173
+
+    accuracy                           0.98      3576
+   macro avg       0.99      0.84      0.90      3576
+weighted avg       0.98      0.98      0.98      3576
+
+ROC-AUC: 0.9918331156290183
+
+========= Linear SVM =========
+              precision    recall  f1-score   support
+
+           0       0.99      0.99      0.99      3403
+           1       0.89      0.82      0.85       173
+
+    accuracy                           0.99      3576
+   macro avg       0.94      0.90      0.92      3576
+weighted avg       0.99      0.99      0.99      3576
+
+ROC-AUC: 0.9870634377351504
+
+========= Gradient Boosting =========
+              precision    recall  f1-score   support
+
+           0       0.99      0.96      0.97      3403
+           1       0.49      0.77      0.60       173
+
+    accuracy                           0.95      3576
+   macro avg       0.74      0.87      0.79      3576
+weighted avg       0.96      0.95      0.96      3576
+
+ROC-AUC: 0.9675108158561214
+
+===== MODEL COMPARISON =====
+
+                 Model  Accuracy  Precision    Recall  F1-Score   ROC-AUC
+3           Linear SVM  0.986018   0.886792  0.815029  0.849398  0.987063
+2        Random Forest  0.984340   1.000000  0.676301  0.806897  0.991833
+0  Logistic Regression  0.971756   0.659292  0.861272  0.746867  0.989810
+4    Gradient Boosting  0.950503   0.492647  0.774566  0.602247  0.967511
+1          Naive Bayes  0.929810   0.401015  0.913295  0.557319  0.981405
+
+✅ Best Model: Linear SVM
+✅ Best model and TF-IDF saved!
+
+Sample Prediction:
+{'prediction': 'Fake Job', 'fraud_probability': 0.8192822955993344}
+
+
+Random Forest:
+
+Classification Report:
+
+              precision    recall  f1-score   support
+
+           0       0.98      1.00      0.99      3403
+           1       1.00      0.68      0.81       173
+
+    accuracy                           0.98      3576
+   macro avg       0.99      0.84      0.90      3576
+weighted avg       0.98      0.98      0.98      3576
+
+ROC-AUC Score: 0.9918331156290183
+Model and vectorizer saved!
+{'prediction': 'Fake Job', 'fraud_probability': 0.6}
+

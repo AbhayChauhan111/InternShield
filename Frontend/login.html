@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In – InternShield</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── TOKENS (identical to main) ───────────────────────── */
+    :root {
+      --bg:         #f7f6f3;
+      --surface:    #ffffff;
+      --surface-2:  #f0efe9;
+      --border:     #e4e2d9;
+      --text:       #1a1916;
+      --text-2:     #6b6860;
+      --text-3:     #9e9c96;
+      --accent:     #1a1916;
+      --accent-inv: #f7f6f3;
+      --danger:     #991b1b;
+      --danger-bg:  #fff1f2;
+      --danger-border:#fecdd3;
+      --radius:     14px;
+      --radius-sm:  8px;
+      --shadow:     0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.05);
+      --transition: .22s cubic-bezier(.4,0,.2,1);
+    }
+    [data-theme="dark"] {
+      --bg:         #111110;
+      --surface:    #1c1b19;
+      --surface-2:  #242320;
+      --border:     #2e2d29;
+      --text:       #f5f4f0;
+      --text-2:     #a09e96;
+      --text-3:     #6b6860;
+      --accent:     #f5f4f0;
+      --accent-inv: #111110;
+      --danger-bg:  #1f0709;
+      --danger-border:#9f1239;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background var(--transition), color var(--transition);
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: .025;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── NAV ──────────────────────────────────────────────── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(1.5rem, 5vw, 3rem);
+      height: 60px;
+      border-bottom: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg) 85%, transparent);
+      backdrop-filter: blur(16px);
+      position: relative;
+      z-index: 10;
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .nav-logo-icon {
+      width: 28px; height: 28px;
+      background: var(--text);
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+    }
+    .nav-logo-icon svg { color: var(--accent-inv); }
+    .nav-logo-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .theme-toggle {
+      width: 34px; height: 34px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-2);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: border-color var(--transition), color var(--transition), background var(--transition);
+    }
+    .theme-toggle:hover { border-color: var(--text-3); color: var(--text); background: var(--surface-2); }
+    [data-theme="light"] .icon-moon { display: none; }
+    [data-theme="dark"]  .icon-sun  { display: none; }
+
+    /* ─── MAIN LAYOUT ──────────────────────────────────────── */
+    .auth-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 1rem;
+      position: relative;
+      z-index: 1;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 2.4rem 2rem;
+      animation: fadeUp .5s both;
+    }
+
+    /* ─── LOGO MARK ────────────────────────────────────────── */
+    .auth-logo-mark {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .75rem;
+      margin-bottom: 1.8rem;
+      text-align: center;
+    }
+    .auth-logo-icon {
+      width: 46px; height: 46px;
+      background: var(--text);
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+    }
+    .auth-logo-icon svg { color: var(--accent-inv); }
+    .auth-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+    .auth-subtitle { font-size: .85rem; color: var(--text-2); margin-top: .1rem; }
+
+    /* ─── FORM ─────────────────────────────────────────────── */
+    .form-group { margin-bottom: 1rem; }
+    label {
+      display: block;
+      font-size: .82rem;
+      font-weight: 500;
+      color: var(--text-2);
+      margin-bottom: .4rem;
+    }
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: .7rem .95rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .93rem;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    input::placeholder { color: var(--text-3); }
+    input:focus {
+      border-color: var(--text);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 10%, transparent);
+    }
+    input.error { border-color: var(--danger); }
+
+    /* ─── SUBMIT BUTTON ────────────────────────────────────── */
+    .submit-btn {
+      width: 100%;
+      padding: .72rem;
+      margin-top: .5rem;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-inv);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .55rem;
+      transition: opacity var(--transition), transform var(--transition), box-shadow var(--transition);
+    }
+    .submit-btn:hover:not(:disabled) { opacity: .85; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+    .submit-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+    .btn-spinner {
+      width: 15px; height: 15px;
+      border: 2px solid rgba(255,255,255,.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      display: none;
+    }
+    .submit-btn.loading .btn-text { display: none; }
+    .submit-btn.loading .btn-spinner { display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── ERROR / SUCCESS ──────────────────────────────────── */
+    .auth-msg {
+      display: none;
+      align-items: center;
+      gap: .5rem;
+      padding: .75rem .95rem;
+      border-radius: var(--radius-sm);
+      font-size: .84rem;
+      margin-bottom: 1rem;
+      animation: fadeUp .3s both;
+    }
+    .auth-msg.error   { display: flex; background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger); }
+
+    /* ─── DIVIDER ──────────────────────────────────────────── */
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      margin: 1.4rem 0;
+      color: var(--text-3);
+      font-size: .78rem;
+    }
+    .auth-divider::before,
+    .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ─── FOOTER LINK ──────────────────────────────────────── */
+    .auth-footer-link {
+      text-align: center;
+      font-size: .84rem;
+      color: var(--text-2);
+      margin-top: 1.2rem;
+    }
+    .auth-footer-link a {
+      color: var(--text);
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1.5px solid var(--border);
+      transition: border-color var(--transition);
+    }
+    .auth-footer-link a:hover { border-color: var(--text); }
+
+    /* ─── ANIMATION ────────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">
+    <div class="nav-logo-icon">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+    </div>
+    <span class="nav-logo-name">InternShield</span>
+  </a>
+  <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+    <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+</nav>
+
+<div class="auth-wrapper">
+  <div class="auth-card">
+
+    <div class="auth-logo-mark">
+      <div class="auth-logo-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="auth-title">Welcome back</div>
+        <div class="auth-subtitle">Sign in to your InternShield account</div>
+      </div>
+    </div>
+
+    <!-- Error message -->
+    <div class="auth-msg error" id="authError">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span id="authErrorText">Invalid email or password.</span>
+    </div>
+
+    <div class="form-group">
+      <label for="emailInput">Email address</label>
+      <input type="email" id="emailInput" placeholder="you@example.com" autocomplete="email" />
+    </div>
+
+    <div class="form-group">
+      <label for="passwordInput">Password</label>
+      <input type="password" id="passwordInput" placeholder="Enter your password" autocomplete="current-password" />
+    </div>
+
+    <button class="submit-btn" id="loginBtn">
+      <span class="btn-text">Sign In</span>
+      <div class="btn-spinner"></div>
+    </button>
+
+    <div class="auth-divider">or</div>
+
+    <div class="auth-footer-link">
+      Don't have an account? <a href="signup.html">Get Started</a>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── FIREBASE ───────────────────────────────────────────────── -->
+<script type="module">
+  // ================================================================
+  // PASTE YOUR FIREBASE CONFIG HERE (same as index.html)
+  // ================================================================
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getAuth,
+    signInWithEmailAndPassword,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAp8j7GJD2Yq3hlk8zuj3DkPkmZ9tdKHjc",
+    authDomain: "internshield-a4f77.firebaseapp.com",
+    projectId: "internshield-a4f77",
+    storageBucket: "internshield-a4f77.firebasestorage.app",
+    messagingSenderId: "461263674009",
+    appId: "1:461263674009:web:06291f728bdb25ab52f608",
+    measurementId: "G-RE2J37MZF5"
+  };
+  // ================================================================
+
+  const app  = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  // If already logged in, skip login page
+  onAuthStateChanged(auth, (user) => {
+    if (user) window.location.href = 'index.html';
+  });
+
+  // ── Theme ──────────────────────────────────────────────────────
+  const html     = document.documentElement;
+  const themeBtn = document.getElementById('themeToggle');
+  html.setAttribute('data-theme', localStorage.getItem('is-theme') || 'light');
+  themeBtn.addEventListener('click', () => {
+    const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('is-theme', next);
+  });
+
+  // ── Login Logic ────────────────────────────────────────────────
+  const loginBtn    = document.getElementById('loginBtn');
+  const emailInput  = document.getElementById('emailInput');
+  const passInput   = document.getElementById('passwordInput');
+  const authError   = document.getElementById('authError');
+  const authErrText = document.getElementById('authErrorText');
+
+  function showError(msg) {
+    authErrText.textContent = msg;
+    authError.style.display = 'flex';
+    emailInput.classList.add('error');
+    passInput.classList.add('error');
+  }
+
+  function clearError() {
+    authError.style.display = 'none';
+    emailInput.classList.remove('error');
+    passInput.classList.remove('error');
+  }
+
+  // Allow pressing Enter in fields
+  [emailInput, passInput].forEach(el => {
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter') loginBtn.click(); });
+    el.addEventListener('input', clearError);
+  });
+
+  loginBtn.addEventListener('click', async () => {
+    const email = emailInput.value.trim();
+    const pass  = passInput.value;
+
+    // Basic validation
+    if (!email) { showError('Please enter your email address.'); return; }
+    if (!pass)  { showError('Please enter your password.'); return; }
+
+    loginBtn.classList.add('loading');
+    loginBtn.disabled = true;
+    clearError();
+
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+      window.location.href = 'index.html';
+    } catch (err) {
+      const msgs = {
+        'auth/invalid-email':        'Please enter a valid email address.',
+        'auth/user-not-found':       'No account found with this email.',
+        'auth/wrong-password':       'Incorrect password. Please try again.',
+        'auth/invalid-credential':   'Invalid email or password.',
+        'auth/too-many-requests':    'Too many failed attempts. Please try again later.',
+        'auth/user-disabled':        'This account has been disabled.',
+        'auth/network-request-failed': 'Network error. Check your connection.',
+      };
+      showError(msgs[err.code] || 'Sign in failed. Please try again.');
+    } finally {
+      loginBtn.classList.remove('loading');
+      loginBtn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

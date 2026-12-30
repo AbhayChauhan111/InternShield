@@ -1,0 +1,80 @@
+
+# 🛡️ InternShield
+### AI-Based Internship and Job Scam Detection System
+
+InternShield is a machine learning-based web application designed to identify potentially fraudulent internship and job postings. It helps students make safer career decisions by analysing job descriptions and predicting whether a posting is genuine or potentially fake.
+
+## 🚀 Features
+
+- User Registration and Login
+- Job Description Analysis
+- Fake Job Posting Detection
+- Machine Learning-Based Prediction
+- Interactive Result Display
+
+## 🛠️ Technology Stack
+
+**Frontend**
+- HTML
+- CSS
+- JavaScript
+
+**Backend**
+- Python
+- Flask
+
+**Machine Learning**
+- Scikit-learn
+- TF-IDF Vectorization
+- Random Forest Classifier
+
+**Database / Authentication**
+- Firebase (if configured in your project)
+
+## 📂 Project Structure
+
+InternShield/
+├── Backend/
+│   ├── app.py
+│   ├── main.py
+│   ├── fake_job_model.pkl
+│   ├── tfidf_vectorizer.pkl
+│   ├── fake_job_postings.csv
+│   └── requirements.txt
+├── Frontend/
+│   ├── index.html
+│   ├── login.html
+│   └── signup.html
+├── .gitignore
+└── README.md
+
+## ⚙️ Installation and Setup
+
+1. Clone the repository:
+
+   git clone YOUR_GITHUB_REPOSITORY_URL
+
+2. Navigate to the backend:
+
+   cd Backend
+
+3. Install dependencies:
+
+   pip install -r requirements.txt
+
+4. Run the Flask application:
+
+   python app.py
+
+5. Open the frontend in your browser.
+
+## 🔄 Project Workflow
+
+Register/Login → Enter Job Description → 
+Analyze Job Posting → View Prediction Result
+
+## 👨‍💻 Author
+
+Abhay Chauhan
+
+BCA Graduate | Software Development Enthusiast
